@@ -3,9 +3,9 @@ const ctx = canvas.getContext("2d");
 
 // 調整する数（ここだけを変えて試す）
 const CONFIG = {
-  GRAVITY: 2000,
+  GRAVITY: 1800,
   JUMP_SPEED: 700,
-  MOVE_SPEED: 240,
+  MOVE_SPEED: 250,
   MAX_JUMPS: 2,
   FALL_GRAVITY_RATE: 2,
 };
