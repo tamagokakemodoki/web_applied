@@ -71,12 +71,12 @@ function updatePlayer(dt) {
     }
     player.x = player.x + player.vx * dt;
     // 向き：動いているときだけ変える（止まったら、最後の向きのまま）
-  if (player.vx > 0) {
-    player.facing = 1;    // 右
-  }
-  if (player.vx < 0) {
-    player.facing = -1;   // 左
-  }
+    if (player.vx > 0) {
+        player.facing = 1;    // 右
+    }
+    if (player.vx < 0) {
+        player.facing = -1;   // 左
+    }
 
     const g = player.vy > 0 ? GRAVITY * FALL_GRAVITY_RATE : GRAVITY;
     player.vy = player.vy + g * dt;
@@ -103,11 +103,11 @@ function drawPlayer() {
     // 画像から1コマを切り出して描く（今は「走る」の段だけ）
     const sx = player.frameIndex * FRAME_SIZE;   // 切り出す左上の x：何コマ目か
     const sy = ANIMS[player.state].row * FRAME_SIZE;                 // 切り出す左上の y：2段目（走る）
-     ctx.save();                                                       // 道具の今の状態を覚えておく
-  ctx.translate(player.x + player.w / 2, player.y + player.h / 2);  // 原点をキャラの中心へ移す
-  ctx.scale(player.facing, 1);                                      // 左向き（-1）なら、左右を反対にする
-  ctx.drawImage(playerImg, sx, sy, FRAME_SIZE, FRAME_SIZE, -player.w / 2, -player.h / 2, player.w, player.h);
-  ctx.restore();                                                    // 道具の状態を元に戻す
+    ctx.save();                                                       // 道具の今の状態を覚えておく
+    ctx.translate(player.x + player.w / 2, player.y + player.h / 2);  // 原点をキャラの中心へ移す
+    ctx.scale(player.facing, 1);                                      // 左向き（-1）なら、左右を反対にする
+    ctx.drawImage(playerImg, sx, sy, FRAME_SIZE, FRAME_SIZE, -player.w / 2, -player.h / 2, player.w, player.h);
+    ctx.restore();                                                    // 道具の状態を元に戻す
 
     ctx.fillStyle = "#e8eeff";
     ctx.font = "14px monospace";
