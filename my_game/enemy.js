@@ -11,10 +11,25 @@ enemies.push(createEnemy(200, 80));
 enemies.push(createEnemy(380, -120));
 enemies.push(createEnemy(540, 60));
 
+// プレイヤーが近くにいると速くなる敵
+const special = createEnemy(300, 80);  // 作る（ほかの敵と同じ）
+special.type = "nearFast";             // この敵だけが持つ値を足す
+enemies.push(special);                 // 入れる
+
 // ③ 動かす：配列の敵を1体ずつ取り出して、同じ処理をする
 function updateEnemies(dt) {
   for (const enemy of enemies) {
-    enemy.x = enemy.x + enemy.vx * dt;
+
+    let speed = 1;  // ここで初期化
+
+    if (enemy.type === "nearFast") {
+      const distance = Math.abs(player.x - enemy.x);
+
+      if (distance < 150) {
+        speed = 2;
+      }
+    }
+   enemy.x = enemy.x + enemy.vx * speed * dt;
     // 端を越えたら、位置を戻して、向きを反対に（５-４の跳ね返り）
     if (enemy.x < 0) {
       enemy.x = 0;
@@ -34,14 +49,18 @@ function collideWithEnemies(prevBottom) {
       player.vy = -JUMP_SPEED / 2;    // 踏んだら、少し跳ねる
     }
   }
-   enemies = enemies.filter((enemy) => enemy.alive);   // 生きている敵だけを残す
+  enemies = enemies.filter((enemy) => enemy.alive);   // 生きている敵だけを残す
 }
 // ④ 描く：配列の敵を1体ずつ取り出して描く
 function drawEnemies() {
-  ctx.fillStyle = "#ff6b6b";
   for (const enemy of enemies) {
+    if (enemy.type === "nearFast") {
+    ctx.fillStyle = "#ff9f43";
+  } else {
+    ctx.fillStyle = "#ff6b6b";
+  }
     ctx.fillRect(enemy.x, enemy.y, enemy.w, enemy.h);
   }
-   ctx.fillStyle = "#e8eeff";
+  ctx.fillStyle = "#e8eeff";
   ctx.fillText("敵 = " + enemies.length, 10, 40);
 }
