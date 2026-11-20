@@ -7,10 +7,9 @@ function createEnemy(x, vx) {
 
 // ② 入れる：敵をまとめて入れる配列（７-６で入れ直すので let）
 let enemies = [];
-const one = createEnemy(200, 80);
-enemies.push(one);
-enemies.push(one);
-enemies.push(one);
+enemies.push(createEnemy(200, 80));
+enemies.push(createEnemy(380, -120));
+enemies.push(createEnemy(540, 60));
 
 // ③ 動かす：配列の敵を1体ずつ取り出して、同じ処理をする
 function updateEnemies(dt) {
@@ -27,11 +26,22 @@ function updateEnemies(dt) {
     }
   }
 }
-
+// プレイヤーとぶつかったとき：上から落ちてきたときだけ、敵を倒す
+function collideWithEnemies(prevBottom) {
+  for (const enemy of enemies) {
+    if (aabb(player, enemy) && prevBottom <= enemy.y && player.vy > 0) {
+      enemy.alive = false;            // 倒した（状態を書き換える）
+      player.vy = -JUMP_SPEED / 2;    // 踏んだら、少し跳ねる
+    }
+  }
+   enemies = enemies.filter((enemy) => enemy.alive);   // 生きている敵だけを残す
+}
 // ④ 描く：配列の敵を1体ずつ取り出して描く
 function drawEnemies() {
   ctx.fillStyle = "#ff6b6b";
   for (const enemy of enemies) {
     ctx.fillRect(enemy.x, enemy.y, enemy.w, enemy.h);
   }
+   ctx.fillStyle = "#e8eeff";
+  ctx.fillText("敵 = " + enemies.length, 10, 40);
 }
