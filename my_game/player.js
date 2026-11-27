@@ -11,13 +11,13 @@ const HIT_TIME = 2;           // 当たってから、当たらない時間（�
 const player = { x: 80, y: 20, w: 32, h: 32, vx: 0, vy: 0, isGrounded: false, jumpsLeft: MAX_JUMPS, state: "idle", frameIndex: 0, frameTimer: 0, facing: 1, hp: MAX_HP, hitTimer: 0 };
 // 最初の値に戻す（★ main.js の resetGame から呼ばれる）
 function resetPlayer() {
-  player.x = 80;
-  player.y = 20;
-  player.vx = 0;
-  player.vy = 0;
-  player.jumpsLeft = MAX_JUMPS;
-  player.hp = MAX_HP;
-  player.hitTimer = 0;
+    player.x = 80;
+    player.y = 20;
+    player.vx = 0;
+    player.vy = 0;
+    player.jumpsLeft = MAX_JUMPS;
+    player.hp = MAX_HP;
+    player.hitTimer = 0;
 }
 // コマを並べた画像（1コマ 32×32）
 const playerImg = new Image();
@@ -37,7 +37,8 @@ const STATE_COLORS = { idle: "#7ef5e1", run: "#6dd3ff", jump: "#ffd166", fall: "
 const keys = {};
 document.addEventListener("keydown", (e) => {
     keys[e.code] = true;
-    if (e.code === "Space" && player.jumpsLeft > 0) {
+
+    if ((e.code === "KeyW" || e.code === "Space") && player.jumpsLeft > 0) {
         player.vy = -JUMP_SPEED;
         player.jumpsLeft = player.jumpsLeft - 1;
     }
@@ -75,10 +76,14 @@ function decideState() {
 function updatePlayer(dt) {
     // 横の速さをキーで決める → 速さが位置を変える（５-４と同じ形）
     player.vx = 0;
-    if (keys["ArrowRight"]) {
+
+    // 右移動：Dキー または →キー
+    if (keys["KeyD"] || keys["ArrowRight"]) {
         player.vx = MOVE_SPEED;
     }
-    if (keys["ArrowLeft"]) {
+
+    // 左移動：Aキー または ←キー
+    if (keys["KeyA"] || keys["ArrowLeft"]) {
         player.vx = -MOVE_SPEED;
     }
     player.x = player.x + player.vx * dt;
@@ -108,17 +113,17 @@ function updatePlayer(dt) {
         player.frameIndex = (player.frameIndex + 1) % ANIMS[player.state].count;
         player.frameTimer = 0;
     }
-     // 当たらない時間（タイマーの形・続ける）：残っている間は、dt だけ減らす
-  if (player.hitTimer > 0) {
-    player.hitTimer = player.hitTimer - dt;
-  }
+    // 当たらない時間（タイマーの形・続ける）：残っている間は、dt だけ減らす
+    if (player.hitTimer > 0) {
+        player.hitTimer = player.hitTimer - dt;
+    }
 }
 
 // プレイヤーを描く（★ main.js の draw から呼ばれる）
 function drawPlayer() {
-     if (player.hitTimer > 0) {
-    ctx.globalAlpha = 0.4;   // 当たらない時間は、半透明で描く
-  }
+    if (player.hitTimer > 0) {
+        ctx.globalAlpha = 0.4;   // 当たらない時間は、半透明で描く
+    }
     // 画像から1コマを切り出して描く（今は「走る」の段だけ）
     const sx = player.frameIndex * FRAME_SIZE;   // 切り出す左上の x：何コマ目か
     const sy = ANIMS[player.state].row * FRAME_SIZE;                 // 切り出す左上の y：2段目（走る）
