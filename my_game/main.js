@@ -72,7 +72,7 @@ function draw() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     drawStage();
     if (gameState === "title") {
-        drawMessage("my game", "Enter かクリックで始める");
+        drawMessage("Jump Attack!", "Enter かクリックで始める");
         drawAim();
         return;                 // タイトルでは、敵とプレイヤーは描かない
     }

@@ -11,15 +11,15 @@ let spawnTimer = 0;   // 敵を出すタイマー
 let nextSpawn = 2;    // 次の敵を出すまでの時間（秒）
 // 最初の敵を入れ直す（★ main.js の resetGame から呼ばれる）
 function resetEnemies() {
-enemies = [];
-enemies.push(createEnemy(200, 80));
-enemies.push(createEnemy(380, -120));
-enemies.push(createEnemy(540, 60));
+  enemies = [];
+  enemies.push(createEnemy(200, 80));
+  enemies.push(createEnemy(380, -120));
+  enemies.push(createEnemy(540, 60));
 
-// プレイヤーが近くにいると速くなる敵
-const special = createEnemy(300, 80);  // 作る（ほかの敵と同じ）
-special.type = "nearFast";             // この敵だけが持つ値を足す
-enemies.push(special);                 // 入れる
+  // プレイヤーが近くにいると速くなる敵
+  const special = createEnemy(300, 80);  // 作る（ほかの敵と同じ）
+  special.type = "nearFast";             // この敵だけが持つ値を足す
+  enemies.push(special);                 // 入れる
 
   spawnTimer = 0;
   nextSpawn = 2;
@@ -32,7 +32,9 @@ function spawnEnemies(dt) {
     if (enemies.length < MAX_ENEMIES) {
       // 左の端か右の端か、くじで決める
       if (Math.random() < 0.5) {
-        enemies.push(createEnemy(0, 100));                    // 左の端から、右へ
+        const special = createEnemy(0, 100);  // 作る（ほかの敵と同じ）
+        special.type = "nearFast";             // この敵だけが持つ値を足す
+        enemies.push(special);                     // 左の端から、右へ
       } else {
         enemies.push(createEnemy(canvas.width - 32, -100));   // 右の端から、左へ
       }
@@ -54,7 +56,7 @@ function updateEnemies(dt) {
         speed = 2;
       }
     }
-   enemy.x = enemy.x + enemy.vx * speed * dt;
+    enemy.x = enemy.x + enemy.vx * speed * dt;
     // 端を越えたら、位置を戻して、向きを反対に（５-４の跳ね返り）
     if (enemy.x < 0) {
       enemy.x = 0;
@@ -72,8 +74,8 @@ function collideWithEnemies(prevBottom) {
     if (aabb(player, enemy) && prevBottom <= enemy.y && player.vy > 0) {
       enemy.alive = false;            // 倒した（状態を書き換える）
       player.vy = -JUMP_SPEED / 2;    // 踏んだら、少し跳ねる
-       score = score + 1;              // 点数を足す（★ main.js の score を書き換える）
-       } else if (aabb(player, enemy) && player.hitTimer <= 0) {
+      score = score + 1;              // 点数を足す（★ main.js の score を書き換える）
+    } else if (aabb(player, enemy) && player.hitTimer <= 0) {
       player.hp = player.hp - 1;      // 横から当たった：HP を減らす（★ player.js の値を書き換える）
       player.hitTimer = HIT_TIME;     // しばらく当たらない
     }
@@ -84,10 +86,10 @@ function collideWithEnemies(prevBottom) {
 function drawEnemies() {
   for (const enemy of enemies) {
     if (enemy.type === "nearFast") {
-    ctx.fillStyle = "#ff9f43";
-  } else {
-    ctx.fillStyle = "#ff6b6b";
-  }
+      ctx.fillStyle = "#ff9f43";
+    } else {
+      ctx.fillStyle = "#ff6b6b";
+    }
     ctx.fillRect(enemy.x, enemy.y, enemy.w, enemy.h);
   }
   ctx.fillStyle = "#e8eeff";
