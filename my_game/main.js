@@ -4,7 +4,7 @@ let score = 0;             // 点数
 function resetGame() {
     resetPlayer();
     resetEnemies();
-     resetBars();               // ９-５
+    resetBars();               // ９-５
     score = 0;
 }
 
@@ -28,9 +28,9 @@ document.addEventListener("keydown", (e) => {
 });
 // タイトルとゲームオーバーでは、クリックでも始められる
 canvas.addEventListener("pointerdown", () => {
-  if (gameState === "title" || gameState === "gameover") {
-    startGame();
-  }
+    if (gameState === "title" || gameState === "gameover") {
+        startGame();
+    }
 });
 // 全体の流れ：毎回「動かす → 描く」をくり返す
 
@@ -45,7 +45,7 @@ function update(dt) {
     updateEnemies(dt);
     collideWithEnemies(prevBottom);
     updateBars(dt);           // ９-５
-     collideWithBars();        // ９-５
+    collideWithBars();        // ９-５
     if (player.hp <= 0) {
         gameState = "gameover";
     }
@@ -80,8 +80,9 @@ function draw() {
         return;                 // タイトルでは、敵とプレイヤーは描かない
     }
     drawEnemies();
-     drawBars();               // ９-５
+    drawBars();               // ９-５
     drawPlayer();
+    drawCannon();             // ９-６
     drawHud();
     if (gameState === "pause") {
         drawMessage("PAUSE", "P でつづける");
@@ -89,7 +90,7 @@ function draw() {
     if (gameState === "gameover") {
         drawMessage("GAME OVER", "SCORE " + score + "　Enter かクリックでもう一度");
     }
-     drawAim();                // いちばん最後
+    drawAim();                // いちばん最後
 }
 
 let last = performance.now();
