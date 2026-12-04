@@ -21,6 +21,15 @@ function resetEnemies() {
   special.type = "nearFast";             // この敵だけが持つ値を足す
   enemies.push(special);                 // 入れる
 
+ // 8の字に動く敵
+  const eight = createEnemy(450, 0);
+  eight.type = "eight";
+  eight.centerX = 450;          // 動きの中心X
+  eight.centerY = floor.y - 150; // 動きの中心Y
+  eight.angle = 0;              // 角度
+  eight.speed = 2;              // 回転する速さ
+  enemies.push(eight);
+
   spawnTimer = 0;
   nextSpawn = 2;
 
@@ -47,7 +56,21 @@ function spawnEnemies(dt) {
 function updateEnemies(dt) {
   for (const enemy of enemies) {
 
-    let speed = 1;  // ここで初期化
+    // 8の字に動く敵
+    if (enemy.type === "eight") {
+
+      // 角度を時間で増やす
+      enemy.angle += enemy.speed * dt;
+
+      // 中心のまわりの位置を求める
+      enemy.x = enemy.centerX + Math.sin(enemy.angle) * 100;
+      enemy.y = enemy.centerY + Math.sin(enemy.angle * 2) * 50;
+
+      // 8の字の敵は通常の移動をしない
+      continue;
+    }
+
+    let speed = 1;
 
     if (enemy.type === "nearFast") {
       const distance = Math.abs(player.x - enemy.x);
@@ -56,12 +79,14 @@ function updateEnemies(dt) {
         speed = 2;
       }
     }
+
     enemy.x = enemy.x + enemy.vx * speed * dt;
-    // 端を越えたら、位置を戻して、向きを反対に（５-４の跳ね返り）
+
     if (enemy.x < 0) {
       enemy.x = 0;
       enemy.vx = -enemy.vx;
     }
+
     if (enemy.x + enemy.w > canvas.width) {
       enemy.x = canvas.width - enemy.w;
       enemy.vx = -enemy.vx;
@@ -85,13 +110,20 @@ function collideWithEnemies(prevBottom) {
 // ④ 描く：配列の敵を1体ずつ取り出して描く
 function drawEnemies() {
   for (const enemy of enemies) {
-    if (enemy.type === "nearFast") {
+
+    if (enemy.type === "eight") {
+      ctx.fillStyle = "#a855f7";
+
+    } else if (enemy.type === "nearFast") {
       ctx.fillStyle = "#ff9f43";
+
     } else {
       ctx.fillStyle = "#ff6b6b";
     }
+
     ctx.fillRect(enemy.x, enemy.y, enemy.w, enemy.h);
   }
+
   ctx.fillStyle = "#e8eeff";
   ctx.fillText("敵 = " + enemies.length, 10, 40);
 }
