@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KEY CHAOS</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">K</span><span>KEY <b>CHAOS</b></span></div>
+      <span class="version">PROTOTYPE 0.1</span>
+    </header>
+
+    <section id="start-screen" class="panel start-screen">
+      <p class="eyebrow">THE TYPING GAME WITH A TWIST</p>
+      <h1>いつものキーボードが、<br><span>いつものキーボードじゃない。</span></h1>
+      <p class="lead">ランダムに入れ替わったキー配列で、タイピングに挑戦しよう。</p>
+      <div class="settings">
+        <label>ゲームモード
+          <select id="mode-select">
+            <option value="en">ENGLISH</option>
+            <option value="ja">日本語（ローマ字入力）</option>
+          </select>
+        </label>
+        <label>制限時間
+          <select id="time-select">
+            <option value="30">30秒</option>
+            <option value="60" selected>60秒</option>
+            <option value="90">90秒</option>
+          </select>
+        </label>
+      </div>
+      <button id="start-button" class="primary-button">ランダム配列でスタート <span>→</span></button>
+      <p class="hint">※ゲーム中は画面内のキー配列だけが変わります。PC全体の設定は変更しません。</p>
+    </section>
+
+    <section id="game-screen" class="hidden">
+      <div class="stats">
+        <div class="stat"><span>TIME LEFT</span><strong id="time-left">60</strong></div>
+        <div class="stat"><span>SCORE</span><strong id="score">0</strong></div>
+        <div class="stat"><span>ACCURACY</span><strong id="accuracy">100%</strong></div>
+      </div>
+
+      <section class="panel challenge">
+        <div class="challenge-label">TYPE THIS</div>
+        <div id="prompt" class="prompt">hello world</div>
+        <div id="translation" class="translation hidden"></div>
+        <div class="input-label">YOUR INPUT</div>
+        <div id="typed" class="typed">入力待ち…</div>
+        <div class="progress-track"><div id="progress" class="progress-fill"></div></div>
+      </section>
+
+      <section class="panel keyboard-panel">
+        <div class="keyboard-heading">
+          <div><p class="eyebrow">SCRAMBLED KEYBOARD</p><h2>新しいキー配列</h2></div>
+          <button id="reshuffle-button" class="secondary-button">配列を再生成</button>
+        </div>
+        <div id="keyboard" class="keyboard" aria-label="ランダムなキーボード配列"></div>
+        <p class="keyboard-note">画面のキーは「物理キー → 入力される文字」を表しています。</p>
+      </section>
+      <p class="game-hint">実際のキーボードを押して入力してください。Backspaceで1文字戻せます。</p>
+    </section>
+
+    <section id="result-screen" class="panel result-screen hidden">
+      <p class="eyebrow">ROUND COMPLETE</p>
+      <h1>RESULT</h1>
+      <div class="result-score"><span id="final-score">0</span><small>POINTS</small></div>
+      <div class="result-grid">
+        <div><span>正解文字数</span><strong id="final-correct">0</strong></div>
+        <div><span>ミス</span><strong id="final-mistakes">0</strong></div>
+        <div><span>正確率</span><strong id="final-accuracy">100%</strong></div>
+      </div>
+      <button id="retry-button" class="primary-button">もう一度プレイ <span>→</span></button>
+      <button id="home-button" class="text-button">タイトルに戻る</button>
+    </section>
+    <footer>KEY CHAOS <span>·</span> A tiny typing experiment</footer>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>

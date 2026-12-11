@@ -1,0 +1,420 @@
+
+const $ = (id) => document.getElementById(id);
+
+const keyRows = [
+  ["KeyQ","KeyW","KeyE","KeyR","KeyT","KeyY","KeyU","KeyI","KeyO","KeyP"],
+  ["KeyA","KeyS","KeyD","KeyF","KeyG","KeyH","KeyJ","KeyK","KeyL"],
+  ["KeyZ","KeyX","KeyC","KeyV","KeyB","KeyN","KeyM"]
+];
+
+const physicalLetters = keyRows.flat();
+const originalLetters = "abcdefghijklmnopqrstuvwxyz".split("");
+
+const englishPrompts = [
+  "hello world",
+  "keyboard chaos",
+  "keep trying",
+  "small steps matter",
+  "creative ideas",
+  "practice makes progress",
+  "the quick brown fox",
+  "make something amazing",
+  "every key has a story"
+];
+
+const japanesePrompts = [
+  { text:"こんにちは", roman:"konnichiha" },
+  { text:"ねこがすきです", roman:"nekogasukidesu" },
+  { text:"今日はいい天気です", roman:"kyouhaiitenkidesu" },
+  { text:"ゲームを作っています", roman:"geemuwotsukutteimasu" },
+  { text:"新しいことに挑戦しよう", roman:"atarashiikotonichousenshiyou" },
+  { text:"キーボードは面白い", roman:"kiiboodohaomoshiroi" }
+];
+
+let mapping = {};
+let mode = "en";
+let duration = 60;
+let timeLeft = 60;
+let timerId = null;
+
+let currentPrompt = "";
+let currentRoman = "";
+let typed = "";
+
+let correctChars = 0;
+let mistakes = 0;
+let totalKeys = 0;
+
+let isPlaying = false;
+let activePhysicalCodes = new Set();
+
+// 配列をランダムに並び替える
+function shuffle(array) {
+  const result = [...array];
+
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+
+  return result;
+}
+
+// 物理キーのコードから文字を取得
+function codeToLetter(code) {
+  return code.startsWith("Key")
+    ? code.slice(3).toLowerCase()
+    : null;
+}
+
+// ランダムなキー配列を生成
+function generateMapping() {
+  const shuffled = shuffle(originalLetters);
+
+  mapping = {};
+
+  physicalLetters.forEach((code) => {
+    const physical = codeToLetter(code);
+
+    mapping[code] =
+      shuffled[originalLetters.indexOf(physical)];
+  });
+
+  renderKeyboard();
+}
+
+// キーボードを画面に表示
+function renderKeyboard() {
+  const keyboard = $("keyboard");
+  keyboard.innerHTML = "";
+
+  keyRows.forEach((row) => {
+    const rowEl = document.createElement("div");
+    rowEl.className = "key-row";
+
+    row.forEach((code) => {
+      const key = document.createElement("div");
+      key.className = "key";
+      key.dataset.code = code;
+
+      key.innerHTML = `
+        <span class="physical">
+          ${codeToLetter(code).toUpperCase()}
+        </span>
+        <span class="mapped">
+          ${mapping[code].toUpperCase()}
+        </span>
+      `;
+
+      if (activePhysicalCodes.has(code)) {
+        key.classList.add("active");
+      }
+
+      rowEl.appendChild(key);
+    });
+
+    keyboard.appendChild(rowEl);
+  });
+}
+
+// 次のお題を選択
+function choosePrompt() {
+  if (mode === "en") {
+    currentPrompt =
+      englishPrompts[
+        Math.floor(Math.random() * englishPrompts.length)
+      ];
+
+    currentRoman = currentPrompt;
+
+    $("prompt").textContent = currentPrompt;
+    $("translation").classList.add("hidden");
+
+  } else {
+    const item =
+      japanesePrompts[
+        Math.floor(Math.random() * japanesePrompts.length)
+      ];
+
+    currentPrompt = item.text;
+    currentRoman = item.roman;
+
+    $("prompt").textContent = item.text;
+
+    $("translation").textContent =
+      `ローマ字：${item.roman.toUpperCase()}`;
+
+    $("translation").classList.remove("hidden");
+  }
+
+  typed = "";
+  updateTyped();
+}
+
+// ゲーム開始
+function startGame() {
+  mode = $("mode-select").value;
+  duration = Number($("time-select").value);
+
+  timeLeft = duration;
+
+  correctChars = 0;
+  mistakes = 0;
+  totalKeys = 0;
+
+  typed = "";
+  isPlaying = true;
+
+  activePhysicalCodes.clear();
+
+  generateMapping();
+  choosePrompt();
+
+  $("score").textContent = "0";
+  $("accuracy").textContent = "100%";
+  $("time-left").textContent = timeLeft;
+
+  $("progress").style.width = "0%";
+
+  $("start-screen").classList.add("hidden");
+  $("result-screen").classList.add("hidden");
+  $("game-screen").classList.remove("hidden");
+
+  clearInterval(timerId);
+
+  timerId = setInterval(() => {
+    timeLeft--;
+
+    $("time-left").textContent = timeLeft;
+
+    if (timeLeft <= 0) {
+      finishGame();
+    }
+  }, 1000);
+}
+
+// 入力内容を画面に反映
+function updateTyped() {
+  $("typed").textContent =
+    typed ? typed.toUpperCase() : "入力待ち…";
+
+  const progress = currentRoman
+    ? Math.min(
+        typed.length / currentRoman.length * 100,
+        100
+      )
+    : 0;
+
+  $("progress").style.width = `${progress}%`;
+}
+
+// スコアと正確率を更新
+function updateStats() {
+  const accuracy = totalKeys
+    ? Math.round(correctChars / totalKeys * 100)
+    : 100;
+
+  const score = correctChars * 10;
+
+  $("score").textContent = score.toLocaleString();
+  $("accuracy").textContent = `${accuracy}%`;
+}
+
+// 入力結果の演出
+function showFeedback(element, className) {
+  if (!element) return;
+
+  element.classList.remove("correct", "incorrect");
+
+  // アニメーションを再実行する
+  void element.offsetWidth;
+
+  element.classList.add(className);
+
+  setTimeout(() => {
+    element.classList.remove(className);
+  }, 250);
+}
+
+// 文字入力を処理
+function handleMappedCharacter(character, keyEl = null) {
+  if (!isPlaying) return;
+
+  totalKeys++;
+
+  const expected = currentRoman[typed.length];
+
+  if (character === expected) {
+    // 正解
+    typed += character;
+    correctChars++;
+
+    // キーを緑色に光らせる
+    showFeedback(keyEl, "correct");
+
+    // 入力欄も緑色に光らせる
+    showFeedback($("typed"), "correct");
+
+    updateTyped();
+
+    // お題をクリアした場合
+    if (typed === currentRoman) {
+
+      // 新しいキー配列を生成
+      generateMapping();
+
+      // 次のお題へ進む
+      choosePrompt();
+    }
+
+  } else {
+    // 不正解
+    mistakes++;
+
+    // キーを赤色に光らせる
+    showFeedback(keyEl, "incorrect");
+
+    // 入力欄を赤く点滅させる
+    showFeedback($("typed"), "incorrect");
+  }
+
+  updateStats();
+}
+
+
+// Backspace処理
+function handleBackspace() {
+  if (!typed.length) return;
+
+  typed = typed.slice(0, -1);
+
+  // 戻した文字のスコアも取り消す
+  correctChars = Math.max(0, correctChars - 1);
+
+  updateTyped();
+  updateStats();
+}
+
+// ゲーム終了
+function finishGame() {
+  if (!isPlaying) return;
+
+  isPlaying = false;
+
+  clearInterval(timerId);
+
+  activePhysicalCodes.clear();
+
+  const accuracy = totalKeys
+    ? Math.round(correctChars / totalKeys * 100)
+    : 100;
+
+  $("final-score").textContent =
+    (correctChars * 10).toLocaleString();
+
+  $("final-correct").textContent = correctChars;
+  $("final-mistakes").textContent = mistakes;
+  $("final-accuracy").textContent = `${accuracy}%`;
+
+  $("game-screen").classList.add("hidden");
+  $("result-screen").classList.remove("hidden");
+}
+
+// キーボード入力
+document.addEventListener("keydown", (event) => {
+  if (!isPlaying) return;
+
+  // 長押しによる連続入力を防止
+  if (event.repeat) return;
+
+  if (event.ctrlKey || event.altKey || event.metaKey) {
+    return;
+  }
+
+  // Backspace
+  if (event.code === "Backspace") {
+    event.preventDefault();
+    handleBackspace();
+    return;
+  }
+
+  // Space
+  if (event.code === "Space") {
+    event.preventDefault();
+    handleMappedCharacter(" ");
+    return;
+  }
+
+  // ランダム配列に対応するキー
+ 
+// ランダム配列に対応するキー
+const mapped = mapping[event.code];
+
+if (mapped) {
+  event.preventDefault();
+
+  activePhysicalCodes.add(event.code);
+
+  const keyEl = document.querySelector(
+    `.key[data-code="${event.code}"]`
+  );
+
+  if (keyEl) {
+    keyEl.classList.add("active");
+  }
+
+  // 押したキーの情報も渡す
+  handleMappedCharacter(mapped, keyEl);
+}
+
+});
+
+// キーを離したとき
+document.addEventListener("keyup", (event) => {
+  if (!activePhysicalCodes.has(event.code)) return;
+
+  activePhysicalCodes.delete(event.code);
+
+  const keyEl = document.querySelector(
+    `.key[data-code="${event.code}"]`
+  );
+
+  if (keyEl) {
+    keyEl.classList.remove("active");
+  }
+});
+
+// スタートボタン
+$("start-button").addEventListener("click", startGame);
+
+// リトライボタン
+$("retry-button").addEventListener("click", startGame);
+
+// タイトルに戻る
+$("home-button").addEventListener("click", () => {
+  clearInterval(timerId);
+
+  isPlaying = false;
+  activePhysicalCodes.clear();
+
+  $("result-screen").classList.add("hidden");
+  $("start-screen").classList.remove("hidden");
+});
+
+// 手動で配列を再生成
+$("reshuffle-button").addEventListener("click", () => {
+  if (!isPlaying) return;
+
+  // 入力途中の文字をスコアから取り消す
+  correctChars = Math.max(
+    0,
+    correctChars - typed.length
+  );
+
+  typed = "";
+
+  generateMapping();
+
+  updateTyped();
+  updateStats();
+});
