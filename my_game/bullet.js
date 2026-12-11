@@ -57,7 +57,9 @@ function updateBullets(dt) {
   if (shootTimer > 0) {
     shootTimer = shootTimer - dt;
   }
-
+    //distance（進んだ距離）と maxDistance（消えるまでの距離）を持つ
+    //updateBullets(dt)で変える
+    //drawBullets()で描く
   for (const b of bullets) {
     const moveX = b.vx * dt;
     const moveY = b.vy * dt;
@@ -68,9 +70,7 @@ function updateBullets(dt) {
     // 進んだ距離を足す
     const moveDistance = Math.sqrt(moveX * moveX + moveY * moveY);
     b.distance = b.distance + moveDistance;
-    //distance（進んだ距離）と maxDistance（消えるまでの距離）を持つ
-    //updateBullets(dt)で変える
-    //drawBullets()で描く
+
     // 一定距離進んだら消す
     if (b.distance >= b.maxDistance) {
       b.alive = false;
