@@ -14,8 +14,10 @@ function createBullet(cx, cy, angle) {
     y: cy - BULLET_SIZE / 2,
     w: BULLET_SIZE,
     h: BULLET_SIZE,
-    vx: Math.cos(angle) * BULLET_SPEED,   // 向き（長さ1）× 速さ
+    vx: Math.cos(angle) * BULLET_SPEED,
     vy: Math.sin(angle) * BULLET_SPEED,
+    distance: 0,          // 今まで進んだ距離
+    maxDistance: 300,     // 消えるまでの距離
     alive: true
   };
 }
@@ -55,24 +57,46 @@ function updateBullets(dt) {
   if (shootTimer > 0) {
     shootTimer = shootTimer - dt;
   }
+
   for (const b of bullets) {
-    b.x = b.x + b.vx * dt;
-    b.y = b.y + b.vy * dt;
-    if (b.x < -20 || b.x > canvas.width + 20 || b.y < -20 || b.y > canvas.height + 20) {
-      b.alive = false;   // 画面の外
+    const moveX = b.vx * dt;
+    const moveY = b.vy * dt;
+
+    b.x = b.x + moveX;
+    b.y = b.y + moveY;
+
+    // 進んだ距離を足す
+    const moveDistance = Math.sqrt(moveX * moveX + moveY * moveY);
+    b.distance = b.distance + moveDistance;
+    //distance（進んだ距離）と maxDistance（消えるまでの距離）を持つ
+    //updateBullets(dt)で変える
+    //drawBullets()で描く
+    // 一定距離進んだら消す
+    if (b.distance >= b.maxDistance) {
+      b.alive = false;
+    }
+
+    // 画面の外に出たら消す
+    if (b.x < -20 || b.x > canvas.width + 20 ||
+      b.y < -20 || b.y > canvas.height + 20) {
+      b.alive = false;
     }
   }
+
   bullets = bullets.filter((b) => b.alive);
 }
- 
+
 // 弾が敵に当たったら、両方を消して点数
 function collideBullets() {
   for (const b of bullets) {
     for (const enemy of enemies) {
       if (b.alive && enemy.alive && aabb(b, enemy)) {
         b.alive = false;
-        enemy.alive = false;     // ★ enemy.js の敵を書き換える
-        score = score + 1;       // ★ main.js の値を書き換える
+        enemy.alive = false;
+        score = score + 1;
+
+        // ★ 弾で敵を倒したときもヒットストップ
+        hitStopTimer = HIT_STOP_TIME;
       }
     }
   }

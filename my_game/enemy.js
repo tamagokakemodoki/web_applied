@@ -1,4 +1,13 @@
 // 敵：作る・入れる・動かす・描く（足すものの形）
+// ヒットストップ
+let hitStopTimer = 0;
+const HIT_STOP_TIME = 0.1;
+
+// リセット
+function resetHitStop() {
+  hitStopTimer = 0;
+}
+
 const MAX_ENEMIES = 7;   // 敵は、同時にこの数まで
 // ① 作る：敵を1体作って返す関数（呼ぶたびに、新しい敵が1体できる）
 function createEnemy(x, vx) {
@@ -21,7 +30,7 @@ function resetEnemies() {
   special.type = "nearFast";             // この敵だけが持つ値を足す
   enemies.push(special);                 // 入れる
 
- // 8の字に動く敵
+  // 8の字に動く敵
   const eight = createEnemy(450, 0);
   eight.type = "eight";
   eight.centerX = 450;          // 動きの中心X
@@ -100,6 +109,8 @@ function collideWithEnemies(prevBottom) {
       enemy.alive = false;            // 倒した（状態を書き換える）
       player.vy = -JUMP_SPEED / 2;    // 踏んだら、少し跳ねる
       score = score + 1;              // 点数を足す（★ main.js の score を書き換える）
+      // ★ ヒットストップ開始
+      hitStopTimer = HIT_STOP_TIME;
     } else if (aabb(player, enemy) && player.hitTimer <= 0) {
       player.hp = player.hp - 1;      // 横から当たった：HP を減らす（★ player.js の値を書き換える）
       player.hitTimer = HIT_TIME;     // しばらく当たらない

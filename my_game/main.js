@@ -7,6 +7,7 @@ function resetGame() {
     resetBars();               // ９-５
     resetBullets();            // １０-５
     resetChasers();            // １０-６
+    resetHitStop();
     score = 0;
 }
 
@@ -42,6 +43,11 @@ function update(dt) {
         return;                 // プレイ中でなければ、動かさない
     }
     const prevBottom = player.y + player.h;   // 動かす前（前の回）の、プレイヤーの下の辺
+      // ★ ヒットストップ中なら時間だけ進める
+  if (hitStopTimer > 0) {
+    hitStopTimer -= dt;
+    return;
+  }
     updatePlayer(dt);
     spawnEnemies(dt);
     updateEnemies(dt);
