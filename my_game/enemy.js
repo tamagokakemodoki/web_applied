@@ -50,11 +50,11 @@ function spawnEnemies(dt) {
     if (enemies.length < MAX_ENEMIES) {
       // 左の端か右の端か、くじで決める
       if (Math.random() < 0.5) {
-        const special = createEnemy(0, 100);  // 作る（ほかの敵と同じ）
+        const special = createEnemy(camera.x, 100);  // 作る（ほかの敵と同じ）
         special.type = "nearFast";             // この敵だけが持つ値を足す
         enemies.push(special);                     // 左の端から、右へ
       } else {
-        enemies.push(createEnemy(canvas.width - 32, -100));   // 右の端から、左へ
+        enemies.push(createEnemy(camera.x + canvas.width - 32, -100));   // 右の端から、左へ
       }
     }
     spawnTimer = 0;
@@ -95,9 +95,8 @@ function updateEnemies(dt) {
       enemy.x = 0;
       enemy.vx = -enemy.vx;
     }
-
-    if (enemy.x + enemy.w > canvas.width) {
-      enemy.x = canvas.width - enemy.w;
+    if (enemy.x + enemy.w > STAGE_W) {      // ステージの右の端（１１-５）
+      enemy.x = STAGE_W - enemy.w;
       enemy.vx = -enemy.vx;
     }
   }

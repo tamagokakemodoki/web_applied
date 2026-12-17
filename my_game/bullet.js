@@ -76,11 +76,13 @@ function updateBullets(dt) {
       b.alive = false;
     }
 
-    // 画面の外に出たら消す
-    if (b.x < -20 || b.x > canvas.width + 20 ||
-      b.y < -20 || b.y > canvas.height + 20) {
-      b.alive = false;
-    }
+    // 画面の外に出たら消す（横はカメラの位置を基準にする）
+if (b.x < camera.x - 20 ||
+    b.x > camera.x + canvas.width + 20 ||
+    b.y < -20 ||
+    b.y > canvas.height + 20) {
+  b.alive = false;
+}
   }
 
   bullets = bullets.filter((b) => b.alive);
