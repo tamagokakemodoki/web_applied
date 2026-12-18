@@ -378,7 +378,7 @@ function handleMappedCharacter(character, keyEl = null) {
     if (typed === currentRoman) {
 
       // 新しいキー配列を生成
-      generateMapping();
+      //generateMapping();
 
       // 次のお題へ進む
       choosePrompt();
