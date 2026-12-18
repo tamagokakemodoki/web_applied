@@ -228,3 +228,62 @@ footer span { color:var(--accent); padding:0 7px; }
   font-size: clamp(65px, 13vw, 105px);
   animation: countdownPop 0.65s ease;
 }
+/* 次に押す正解キーのヒント */
+.key.hint {
+  border-color: var(--accent);
+  background: var(--accent-dark);
+  box-shadow:
+    0 0 8px #b6f36b88,
+    0 0 20px #b6f36b55,
+    inset 0 0 10px #b6f36b33;
+
+  transform: translateY(-3px);
+  transition: all 0.15s ease;
+}
+
+.key.hint .physical,
+.key.hint .mapped {
+  color: var(--accent);
+  text-shadow: 0 0 8px #b6f36b99;
+}
+/* スペースキーの配置 */
+.space-row {
+  justify-content: center;
+}
+
+/* スペースキーのサイズ */
+.space-key {
+  width: min(420px, 70vw);
+  min-width: 160px;
+  height: 44px;
+  min-height: 44px;
+  max-height: 44px;
+  box-sizing: border-box;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* スペースキーの文字 */
+.space-key .physical {
+  font-size: 11px;
+  letter-spacing: 0.15em;
+}
+
+/* スペースキーのヒント表示 */
+.space-key.hint {
+  border-color: var(--accent);
+  background: var(--accent-dark);
+  box-shadow:
+    0 0 8px #b6f36b88,
+    0 0 20px #b6f36b55,
+    inset 0 0 10px #b6f36b33;
+
+  transform: translateY(-3px);
+}
+/* キーボード3段目の位置調整 */
+.key-row:nth-child(3) {
+  padding-left: 0;
+  transform: translateX(-36px);
+}

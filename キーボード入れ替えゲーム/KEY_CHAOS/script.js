@@ -2,9 +2,9 @@
 const $ = (id) => document.getElementById(id);
 
 const keyRows = [
-  ["KeyQ","KeyW","KeyE","KeyR","KeyT","KeyY","KeyU","KeyI","KeyO","KeyP"],
-  ["KeyA","KeyS","KeyD","KeyF","KeyG","KeyH","KeyJ","KeyK","KeyL"],
-  ["KeyZ","KeyX","KeyC","KeyV","KeyB","KeyN","KeyM"]
+  ["KeyQ", "KeyW", "KeyE", "KeyR", "KeyT", "KeyY", "KeyU", "KeyI", "KeyO", "KeyP"],
+  ["KeyA", "KeyS", "KeyD", "KeyF", "KeyG", "KeyH", "KeyJ", "KeyK", "KeyL"],
+  ["KeyZ", "KeyX", "KeyC", "KeyV", "KeyB", "KeyN", "KeyM"]
 ];
 
 const physicalLetters = keyRows.flat();
@@ -23,12 +23,12 @@ const englishPrompts = [
 ];
 
 const japanesePrompts = [
-  { text:"こんにちは", roman:"konnichiha" },
-  { text:"ねこがすきです", roman:"nekogasukidesu" },
-  { text:"今日はいい天気です", roman:"kyouhaiitenkidesu" },
-  { text:"ゲームを作っています", roman:"geemuwotsukutteimasu" },
-  { text:"新しいことに挑戦しよう", roman:"atarashiikotonichousenshiyou" },
-  { text:"キーボードは面白い", roman:"kiiboodohaomoshiroi" }
+  { text: "こんにちは", roman: "konnichiha" },
+  { text: "ねこがすきです", roman: "nekogasukidesu" },
+  { text: "今日はいい天気です", roman: "kyouhaiitenkidesu" },
+  { text: "ゲームを作っています", roman: "geemuwotsukutteimasu" },
+  { text: "新しいことに挑戦しよう", roman: "atarashiikotonichousenshiyou" },
+  { text: "キーボードは面白い", roman: "kiiboodohaomoshiroi" }
 ];
 
 let countdownId = null;
@@ -86,6 +86,7 @@ function generateMapping() {
 }
 
 // キーボードを画面に表示
+// キーボードを画面に表示
 function renderKeyboard() {
   const keyboard = $("keyboard");
   keyboard.innerHTML = "";
@@ -117,14 +118,76 @@ function renderKeyboard() {
 
     keyboard.appendChild(rowEl);
   });
-}
 
+  // スペースキーを追加
+  const spaceRow = document.createElement("div");
+  spaceRow.className = "key-row space-row";
+
+  const spaceKey = document.createElement("div");
+  spaceKey.className = "key space-key";
+  spaceKey.dataset.code = "Space";
+
+  spaceKey.innerHTML = `
+    <span class="physical">SPACE</span>
+  `;
+
+  if (activePhysicalCodes.has("Space")) {
+    spaceKey.classList.add("active");
+  }
+
+  spaceRow.appendChild(spaceKey);
+  keyboard.appendChild(spaceRow);
+
+  // 正解キーを光らせる
+  updateHintKey();
+}
+// 次に入力する正解キーを光らせる
+// 次に入力する正解キーを光らせる
+function updateHintKey() {
+  // すべてのキーのヒントをいったん消す
+  document.querySelectorAll(".key").forEach((key) => {
+    key.classList.remove("hint");
+  });
+
+  // 次に入力する文字
+  const expected = currentRoman[typed.length];
+
+  if (expected === undefined) return;
+
+  // スペースの場合
+  if (expected === " ") {
+    const spaceKey = document.querySelector(
+      '.key[data-code="Space"]'
+    );
+
+    if (spaceKey) {
+      spaceKey.classList.add("hint");
+    }
+
+    return;
+  }
+
+  // アルファベットの場合
+  const targetCode = Object.keys(mapping).find((code) => {
+    return mapping[code].toLowerCase() === expected.toLowerCase();
+  });
+
+  if (!targetCode) return;
+
+  const targetKey = document.querySelector(
+    `.key[data-code="${targetCode}"]`
+  );
+
+  if (targetKey) {
+    targetKey.classList.add("hint");
+  }
+}
 // 次のお題を選択
 function choosePrompt() {
   if (mode === "en") {
     currentPrompt =
       englishPrompts[
-        Math.floor(Math.random() * englishPrompts.length)
+      Math.floor(Math.random() * englishPrompts.length)
       ];
 
     currentRoman = currentPrompt;
@@ -135,7 +198,7 @@ function choosePrompt() {
   } else {
     const item =
       japanesePrompts[
-        Math.floor(Math.random() * japanesePrompts.length)
+      Math.floor(Math.random() * japanesePrompts.length)
       ];
 
     currentPrompt = item.text;
@@ -151,6 +214,8 @@ function choosePrompt() {
 
   typed = "";
   updateTyped();
+  // 次に入力する正解キーを光らせる
+  updateHintKey();
 }
 
 // ゲーム開始
@@ -252,9 +317,9 @@ function updateTyped() {
 
   const progress = currentRoman
     ? Math.min(
-        typed.length / currentRoman.length * 100,
-        100
-      )
+      typed.length / currentRoman.length * 100,
+      100
+    )
     : 0;
 
   $("progress").style.width = `${progress}%`;
@@ -317,6 +382,10 @@ function handleMappedCharacter(character, keyEl = null) {
 
       // 次のお題へ進む
       choosePrompt();
+
+    } else {
+      // 次の正解キーへヒントを移動
+      updateHintKey();
     }
 
   } else {
@@ -345,6 +414,7 @@ function handleBackspace() {
 
   updateTyped();
   updateStats();
+  updateHintKey();
 }
 
 // ゲーム終了
@@ -393,31 +463,42 @@ document.addEventListener("keydown", (event) => {
   // Space
   if (event.code === "Space") {
     event.preventDefault();
-    handleMappedCharacter(" ");
+
+    activePhysicalCodes.add("Space");
+
+    const keyEl = document.querySelector(
+      '.key[data-code="Space"]'
+    );
+
+    if (keyEl) {
+      keyEl.classList.add("active");
+    }
+
+    handleMappedCharacter(" ", keyEl);
     return;
   }
 
   // ランダム配列に対応するキー
- 
-// ランダム配列に対応するキー
-const mapped = mapping[event.code];
 
-if (mapped) {
-  event.preventDefault();
+  // ランダム配列に対応するキー
+  const mapped = mapping[event.code];
 
-  activePhysicalCodes.add(event.code);
+  if (mapped) {
+    event.preventDefault();
 
-  const keyEl = document.querySelector(
-    `.key[data-code="${event.code}"]`
-  );
+    activePhysicalCodes.add(event.code);
 
-  if (keyEl) {
-    keyEl.classList.add("active");
+    const keyEl = document.querySelector(
+      `.key[data-code="${event.code}"]`
+    );
+
+    if (keyEl) {
+      keyEl.classList.add("active");
+    }
+
+    // 押したキーの情報も渡す
+    handleMappedCharacter(mapped, keyEl);
   }
-
-  // 押したキーの情報も渡す
-  handleMappedCharacter(mapped, keyEl);
-}
 
 });
 
