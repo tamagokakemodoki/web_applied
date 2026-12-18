@@ -1,11 +1,13 @@
 <!doctype html>
 <html lang="ja">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>KEY CHAOS</title>
   <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
   <main class="app">
     <header class="topbar">
@@ -37,6 +39,18 @@
     </section>
 
     <section id="game-screen" class="hidden">
+
+      <!-- カウントダウン画面 -->
+      <div id="countdown-overlay" class="countdown-overlay hidden">
+        <div class="countdown-content">
+          <p class="eyebrow">GET READY</p>
+          <div id="countdown-number" class="countdown-number">3</div>
+          <p id="countdown-message" class="countdown-message">
+            ゲーム開始まで...
+          </p>
+        </div>
+      </div>
+
       <div class="stats">
         <div class="stat"><span>TIME LEFT</span><strong id="time-left">60</strong></div>
         <div class="stat"><span>SCORE</span><strong id="score">0</strong></div>
@@ -49,12 +63,17 @@
         <div id="translation" class="translation hidden"></div>
         <div class="input-label">YOUR INPUT</div>
         <div id="typed" class="typed">入力待ち…</div>
-        <div class="progress-track"><div id="progress" class="progress-fill"></div></div>
+        <div class="progress-track">
+          <div id="progress" class="progress-fill"></div>
+        </div>
       </section>
 
       <section class="panel keyboard-panel">
         <div class="keyboard-heading">
-          <div><p class="eyebrow">SCRAMBLED KEYBOARD</p><h2>新しいキー配列</h2></div>
+          <div>
+            <p class="eyebrow">SCRAMBLED KEYBOARD</p>
+            <h2>新しいキー配列</h2>
+          </div>
           <button id="reshuffle-button" class="secondary-button">配列を再生成</button>
         </div>
         <div id="keyboard" class="keyboard" aria-label="ランダムなキーボード配列"></div>
@@ -79,4 +98,5 @@
   </main>
   <script src="script.js"></script>
 </body>
+
 </html>

@@ -31,6 +31,8 @@ const japanesePrompts = [
   { text:"キーボードは面白い", roman:"kiiboodohaomoshiroi" }
 ];
 
+let countdownId = null;
+
 let mapping = {};
 let mode = "en";
 let duration = 60;
@@ -153,6 +155,10 @@ function choosePrompt() {
 
 // ゲーム開始
 function startGame() {
+  // 前回のタイマーを停止
+  clearInterval(timerId);
+  clearInterval(countdownId);
+
   mode = $("mode-select").value;
   duration = Number($("time-select").value);
 
@@ -163,35 +169,81 @@ function startGame() {
   totalKeys = 0;
 
   typed = "";
-  isPlaying = true;
+  isPlaying = false;
 
   activePhysicalCodes.clear();
 
+  // キー配列とお題を準備
   generateMapping();
   choosePrompt();
 
+  // ステータスを初期化
   $("score").textContent = "0";
   $("accuracy").textContent = "100%";
   $("time-left").textContent = timeLeft;
-
   $("progress").style.width = "0%";
 
+  // 画面を切り替え
   $("start-screen").classList.add("hidden");
   $("result-screen").classList.add("hidden");
   $("game-screen").classList.remove("hidden");
 
-  clearInterval(timerId);
+  // カウントダウン表示
+  const overlay = $("countdown-overlay");
+  const number = $("countdown-number");
+  const message = $("countdown-message");
 
-  timerId = setInterval(() => {
-    timeLeft--;
+  const sequence = ["3", "2", "1", "START!"];
+  let count = 0;
 
-    $("time-left").textContent = timeLeft;
+  overlay.classList.remove("hidden");
 
-    if (timeLeft <= 0) {
-      finishGame();
+  function showCount() {
+    if (count >= sequence.length) {
+      clearInterval(countdownId);
+      countdownId = null;
+
+      overlay.classList.add("hidden");
+
+      // ここからゲーム開始
+      isPlaying = true;
+
+      // 制限時間の計測開始
+      timerId = setInterval(() => {
+        timeLeft--;
+
+        $("time-left").textContent = timeLeft;
+
+        if (timeLeft <= 0) {
+          finishGame();
+        }
+      }, 1000);
+
+      return;
     }
-  }, 1000);
+
+    number.textContent = sequence[count];
+    message.textContent =
+      count === 3 ? "LET'S PLAY!" : "ゲーム開始まで...";
+
+    // アニメーションを再実行
+    number.classList.remove("go");
+    void number.offsetWidth;
+
+    if (count === 3) {
+      number.classList.add("go");
+    }
+
+    count++;
+  }
+
+  // 最初の表示
+  showCount();
+
+  // 0.8秒ごとにカウントダウン
+  countdownId = setInterval(showCount, 800);
 }
+
 
 // 入力内容を画面に反映
 function updateTyped() {
@@ -391,15 +443,23 @@ $("start-button").addEventListener("click", startGame);
 $("retry-button").addEventListener("click", startGame);
 
 // タイトルに戻る
+
 $("home-button").addEventListener("click", () => {
   clearInterval(timerId);
+  clearInterval(countdownId);
+
+  timerId = null;
+  countdownId = null;
 
   isPlaying = false;
   activePhysicalCodes.clear();
 
+  $("countdown-overlay").classList.add("hidden");
   $("result-screen").classList.add("hidden");
+  $("game-screen").classList.add("hidden");
   $("start-screen").classList.remove("hidden");
 });
+
 
 // 手動で配列を再生成
 $("reshuffle-button").addEventListener("click", () => {

@@ -163,3 +163,68 @@ footer span { color:var(--accent); padding:0 7px; }
     animation: none;
   }
 }
+
+/* =========================
+   COUNTDOWN
+========================= */
+
+#game-screen {
+  position: relative;
+}
+
+.countdown-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: rgba(11, 13, 18, 0.94);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+}
+
+.countdown-content {
+  text-align: center;
+  padding: 30px;
+}
+
+.countdown-content .eyebrow {
+  margin-bottom: 15px;
+}
+
+.countdown-number {
+  font: 500 clamp(90px, 18vw, 150px) 'DM Mono', monospace;
+  line-height: 1.2;
+  color: var(--accent);
+  text-shadow: 0 0 35px #b6f36b66;
+  animation: countdownPop 0.65s ease;
+}
+
+.countdown-message {
+  color: var(--muted);
+  font-size: 14px;
+  margin-top: 15px;
+  letter-spacing: 0.08em;
+}
+
+@keyframes countdownPop {
+  0% {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.countdown-number.go {
+  font-size: clamp(65px, 13vw, 105px);
+  animation: countdownPop 0.65s ease;
+}
