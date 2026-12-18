@@ -11,7 +11,26 @@ function resetHitStop() {
 const MAX_ENEMIES = 7;   // 敵は、同時にこの数まで
 // ① 作る：敵を1体作って返す関数（呼ぶたびに、新しい敵が1体できる）
 function createEnemy(x, vx) {
-  return { x: x, y: floor.y - 32, w: 32, h: 32, vx: vx, alive: true };
+  return {
+    x: x,
+    y: floor.y - 32,
+    w: 32,
+    h: 32,
+    vx: vx,
+    vy: 0,
+    alive: true
+  };
+}
+
+// 上から降ってくる敵を作る
+function createFallingEnemy(x, vx) {
+  const enemy = createEnemy(x, vx);
+
+  enemy.y = -enemy.h;
+  enemy.falling = true;
+  enemy.vy = 0;
+
+  return enemy;
 }
 
 // ② 入れる：敵をまとめて入れる配列（７-６で入れ直すので let）
@@ -19,68 +38,137 @@ let enemies = [];
 let spawnTimer = 0;   // 敵を出すタイマー
 let nextSpawn = 2;    // 次の敵を出すまでの時間（秒）
 // 最初の敵を入れ直す（★ main.js の resetGame から呼ばれる）
+
 function resetEnemies() {
   enemies = [];
-  enemies.push(createEnemy(200, 80));
-  enemies.push(createEnemy(380, -120));
-  enemies.push(createEnemy(540, 60));
 
-  // プレイヤーが近くにいると速くなる敵
-  const special = createEnemy(300, 80);  // 作る（ほかの敵と同じ）
-  special.type = "nearFast";             // この敵だけが持つ値を足す
-  enemies.push(special);                 // 入れる
+  // 10～19列：足場を登る途中の敵
+  enemies.push(createEnemy(480, 80));
+  enemies.push(createEnemy(760, -120));
+
+  // 20～29列：攻略する敵
+  enemies.push(createEnemy(1000, 60));
+
+  // プレイヤーが近づくと速くなる敵
+  const special = createEnemy(680, 80);
+  special.type = "nearFast";
+  enemies.push(special);
 
   // 8の字に動く敵
-  const eight = createEnemy(450, 0);
+  const eight = createEnemy(900, 0);
   eight.type = "eight";
-  eight.centerX = 450;          // 動きの中心X
-  eight.centerY = floor.y - 150; // 動きの中心Y
-  eight.angle = 0;              // 角度
-  eight.speed = 2;              // 回転する速さ
+  eight.centerX = 900;
+  eight.centerY = floor.y - 150;
+  eight.angle = 0;
+  eight.speed = 2;
   enemies.push(eight);
 
   spawnTimer = 0;
   nextSpawn = 2;
-
 }
+
 // 敵を時間で出す（タイマーの形・くり返す）
 function spawnEnemies(dt) {
   spawnTimer = spawnTimer + dt;
+
   if (spawnTimer >= nextSpawn) {
     if (enemies.length < MAX_ENEMIES) {
+
       // 左の端か右の端か、くじで決める
       if (Math.random() < 0.5) {
-        const special = createEnemy(camera.x, 100);  // 作る（ほかの敵と同じ）
-        special.type = "nearFast";             // この敵だけが持つ値を足す
-        enemies.push(special);                     // 左の端から、右へ
+
+        const special = createFallingEnemy(camera.x, 100);
+        special.type = "nearFast";
+        enemies.push(special);
+
       } else {
-        enemies.push(createEnemy(camera.x + canvas.width - 32, -100));   // 右の端から、左へ
+
+        enemies.push(
+          createFallingEnemy(
+            camera.x + canvas.width - 32,
+            -100
+          )
+        );
       }
     }
+
     spawnTimer = 0;
-    nextSpawn = 1 + Math.random() * 2;   // 次は 1〜3 秒のどれか
+    nextSpawn = 1 + Math.random() * 2;
   }
 }
+
+
+// 敵がブロックに重なっているか調べる
+function enemyHitsWall(enemy) {
+  for (const block of blocksOf()) {
+    if (
+      enemy.x < block.x + block.w &&
+      enemy.x + enemy.w > block.x &&
+      enemy.y < block.y + block.h &&
+      enemy.y + enemy.h > block.y
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
+
+// 敵を壁にぶつからないように動かす
+function moveEnemyWithWalls(enemy, dx, dy) {
+  const steps = Math.max(
+    1,
+    Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)) / 4)
+  );
+
+  const stepX = dx / steps;
+  const stepY = dy / steps;
+
+  let hitX = false;
+  let hitY = false;
+
+  for (let i = 0; i < steps; i++) {
+
+    // 横方向
+    enemy.x += stepX;
+
+    if (enemyHitsWall(enemy)) {
+      enemy.x -= stepX;
+      hitX = true;
+    }
+
+    // 縦方向
+    enemy.y += stepY;
+
+    if (enemyHitsWall(enemy)) {
+      enemy.y -= stepY;
+      hitY = true;
+    }
+  }
+
+  return { hitX, hitY };
+}
+
+
 // ③ 動かす：配列の敵を1体ずつ取り出して、同じ処理をする
+
+
+
 function updateEnemies(dt) {
   for (const enemy of enemies) {
 
-    // 8の字に動く敵
+    // 8の字に動く敵：壁を貫通
     if (enemy.type === "eight") {
-
-      // 角度を時間で増やす
       enemy.angle += enemy.speed * dt;
 
-      // 中心のまわりの位置を求める
       enemy.x = enemy.centerX + Math.sin(enemy.angle) * 100;
       enemy.y = enemy.centerY + Math.sin(enemy.angle * 2) * 50;
 
-      // 8の字の敵は通常の移動をしない
       continue;
     }
 
     let speed = 1;
 
+    // プレイヤーが近いと速くなる
     if (enemy.type === "nearFast") {
       const distance = Math.abs(player.x - enemy.x);
 
@@ -89,18 +177,41 @@ function updateEnemies(dt) {
       }
     }
 
-    enemy.x = enemy.x + enemy.vx * speed * dt;
+    // 重力
+    enemy.vy += 500 * dt;
 
-    if (enemy.x < 0) {
-      enemy.x = 0;
+    // 横と縦を同時に移動
+    const result = moveEnemyWithWalls(
+      enemy,
+      enemy.vx * speed * dt,
+      enemy.vy * dt
+    );
+
+    // 横の壁に当たったら反転
+    if (result.hitX) {
       enemy.vx = -enemy.vx;
     }
-    if (enemy.x + enemy.w > STAGE_W) {      // ステージの右の端（１１-５）
+
+    // 地面や足場に着地したら落下速度をゼロにする
+    if (result.hitY) {
+      enemy.vy = 0;
+    }
+
+    // ステージの端でも反転
+    if (enemy.x < 0) {
+      enemy.x = 0;
+      enemy.vx = Math.abs(enemy.vx);
+    }
+
+    if (enemy.x + enemy.w > STAGE_W) {
       enemy.x = STAGE_W - enemy.w;
-      enemy.vx = -enemy.vx;
+      enemy.vx = -Math.abs(enemy.vx);
     }
   }
 }
+
+
+
 // プレイヤーとぶつかったとき：上から落ちてきたときだけ、敵を倒す
 function collideWithEnemies(prevBottom) {
   for (const enemy of enemies) {

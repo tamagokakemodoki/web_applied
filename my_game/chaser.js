@@ -13,10 +13,14 @@ function createChaser(cx, cy) {
 let chasers = [];
 
 // 最初の値（★ main.js の resetGame から呼ばれる）
+
 function resetChasers() {
-    chasers = [];
-    chasers.push(createChaser(560, 200));
+  chasers = [];
+
+  // 20～29列：追いかけてくる敵
+  chasers.push(createChaser(880, 200));
 }
+
 
 // ③ 動かす：プレイヤーまでの距離が見える範囲より近ければ、プレイヤーの方へ進む
 function updateChasers(dt) {

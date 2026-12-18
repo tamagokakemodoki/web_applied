@@ -15,11 +15,17 @@ function createBar(cx, cy, speed) {
 let bars = [];
 
 // 最初の値（★ main.js の resetGame から呼ばれる）
+
 function resetBars() {
   bars = [];
-  bars.push(createBar(320, 190, 1.5));
-  bars.push(createBar(120, 150, -2));
+
+  // 20～29列：回る棒その1
+  bars.push(createBar(1020, 180, 1.5));
+
+  // 20～29列：回る棒その2
+  bars.push(createBar(1160, 220, -2));
 }
+
 
 // 1本の火の玉の場所を、四角（x・y・w・h）の配列にして返す（９-３の式）
 function ballsOf(bar) {

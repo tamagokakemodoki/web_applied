@@ -6,28 +6,35 @@ const canvas = document.getElementById("stage");
 // どう描くか：（関数の名前）function drawEnemies() {}
 const ctx = canvas.getContext("2d");
 
-// ステージ：マップ（データ）と、それを読む決まり（１１-５）
-const TILE = 40;   // タイル1枚の大きさ（px）
 
-// "#" はブロック、"G" はゴール（１１-６）、"." はなにもない。横 40 列 × 縦 9 行
+// ステージ：マップ（データ）と、それを読む決まり
+const TILE = 40;
+
+// "#" はブロック、"G" はゴール、"." はなにもない。
+// 横 40 列 × 縦 9 行
+
+// 列の目盛り（上の行が10の位、下の行が1の位）
+// 0         1         2         3
+// 0123456789012345678901234567890123456789
+
 const map = [
   "........................................",
   "........................................",
   "........................................",
-  "...........................####.........",
-  "..........###...........................",
-  "...................###..................",
-  "....###.......#..........#....##........",
-  "..............#..........#....##......G.",
+  ".................................####...",
+  "..................##.....###.....###....",
+  "...............###...###....##...###....",
+  "...........###...................###....",
+  "....###..........................###..G.",
   "########################################",
 ];
 
-const STAGE_W = map[0].length * TILE;   // ステージの横の長さ（px）
-const floor = { y: 320 };               // 地面の高さ（敵が歩く高さ）
+const STAGE_W = map[0].length * TILE;
+const floor = { y: 320 };
 
-const camera = { x: 0 };                // 画面の左の端が、ステージのどこか
+const camera = { x: 0 };
 
-// ブロックの場所を、四角の配列にして返す（１１-２と同じ）
+// ブロックの場所を、四角の配列にして返す
 function blocksOf() {
   const blocks = [];
   for (let row = 0; row < map.length; row++) {
@@ -40,7 +47,7 @@ function blocksOf() {
   return blocks;
 }
 
-// ゴールの場所を、四角にして返す（１１-６）
+// ゴールの場所を、四角にして返す
 function goalOf() {
   for (let row = 0; row < map.length; row++) {
     for (let col = 0; col < map[row].length; col++) {
@@ -49,9 +56,10 @@ function goalOf() {
       }
     }
   }
-  return null;   // ゴールがないマップ
+  return null;
 }
-// カメラ：プレイヤーを追い、ステージの端で止める（１１-３と同じ）（★ main.js の update から呼ばれる）
+
+// カメラ
 function updateCamera() {
   camera.x = player.x + player.w / 2 - canvas.width / 2;
   if (camera.x < 0) {
@@ -62,16 +70,17 @@ function updateCamera() {
   }
 }
 
-// ステージを描く（★ main.js の draw から呼ばれる）
+// ステージを描く
 function drawStage() {
   ctx.fillStyle = "#203060";
   for (const b of blocksOf()) {
     ctx.fillRect(b.x, b.y, b.w, b.h);
   }
-  const goal = goalOf();             // １１-６
+
+  const goal = goalOf();
   if (goal) {
     ctx.fillStyle = "#facc15";
-    ctx.fillRect(goal.x + 16, goal.y, 8, goal.h);   // 旗の棒
-    ctx.fillRect(goal.x + 24, goal.y, 14, 10);      // 旗
+    ctx.fillRect(goal.x + 16, goal.y, 8, goal.h);
+    ctx.fillRect(goal.x + 24, goal.y, 14, 10);
   }
 }
